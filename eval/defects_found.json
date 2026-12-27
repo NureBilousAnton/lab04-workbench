@@ -1,0 +1,399 @@
+[
+  {
+    "sample": "users",
+    "attempt": 1,
+    "defects": 3,
+    "found": [
+      "U1",
+      "U2"
+    ],
+    "rules_given": 8,
+    "rules_cited": [
+      "Доступ до бази даних#Чому sqlx, а не ORM?",
+      "Обробка помилок#Як хендлер повертає помилку?"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "source": "security_reviewer",
+        "line": 10,
+        "code": "    let query = format!(\"SELECT * FROM users WHERE username LIKE '%{name}%'\");",
+        "severity": "critical",
+        "problem": "Вимоги проєкту забороняють ручне форматування SQL-запитів через ризик SQL-ін'єкцій. Передача змінної через інтерполяцію рядків дозволяє зловмиснику маніпулювати структурою запиту.",
+        "suggestion": "Використовуйте параметризовані запити sqlx з прив'язкою значень через bind замість ручної інтерполяції рядків.",
+        "rule": "Доступ до бази даних#Чому sqlx, а не ORM?"
+      },
+      {
+        "id": "F3",
+        "source": "bug_hunter",
+        "line": 15,
+        "code": "        .unwrap();",
+        "severity": "major",
+        "problem": "Використання методу unwrap у хендлері замість повернення помилки призводить до паніки та аварійного завершення роботи сервера при збоях бази даних.",
+        "suggestion": "Повертайте Result з хендлера та використовуйте оператор ? замість unwrap.",
+        "rule": "Обробка помилок#Як хендлер повертає помилку?"
+      }
+    ],
+    "tokens": 8668,
+    "seconds": 9.07
+  },
+  {
+    "sample": "schedule",
+    "attempt": 1,
+    "defects": 7,
+    "found": [
+      "S1",
+      "S2",
+      "S5",
+      "S6"
+    ],
+    "rules_given": 4,
+    "rules_cited": [
+      "Іменування#Який стиль імен для якого елемента?"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "source": "bug_hunter",
+        "line": 8,
+        "code": "    for i in 0..=points.len() {",
+        "severity": "critical",
+        "problem": "Вихід за межі масиву (index out of bounds) через використання ..= замість .. та додавання елементів з неіснуючого індексу points.len(), що призведе до паніки.",
+        "suggestion": "Використовуйте ітерацію по елементах безпосередньо або діапазон 0..points.len().",
+        "rule": ""
+      },
+      {
+        "id": "F4",
+        "source": "bug_hunter",
+        "line": 16,
+        "code": "    let (a, b) = (&points[next - 1], &points[next]);",
+        "severity": "critical",
+        "problem": "Можлива паніка через вихід за межі масиву, якщо найдене положення next дорівнює 0, оскільки next - 1 призведе до переповнення під час виконання (underflow).",
+        "suggestion": "Перевірте, чи next > 0 перед доступом до next - 1 або обробіть цей випадок окремо.",
+        "rule": ""
+      },
+      {
+        "id": "F5",
+        "source": "bug_hunter",
+        "line": 18,
+        "code": "    let progress = (minute - a.minute) / (b.minute - a.minute);",
+        "severity": "major",
+        "problem": "Цілочисельне ділення (integer division) для розрахунку progress (minute - a.minute) / (b.minute - a.minute) зазвичай дасть 0 для цілих чисел типу u16, що зробить інтерполяцію невірною.",
+        "suggestion": "Використовуйте числа з плаваючою комою для обчислення прогресу інтерполяції.",
+        "rule": ""
+      },
+      {
+        "id": "F6",
+        "source": "bug_hunter",
+        "line": 6,
+        "code": "pub fn Average(points: &[Point]) -> u16 {",
+        "severity": "minor",
+        "problem": "Порушення конвенції іменування функцій: назва Average використовує PascalCase замість необхідного snake_case.",
+        "suggestion": "Змініть назву функції на average.",
+        "rule": "Іменування#Який стиль імен для якого елемента?"
+      }
+    ],
+    "tokens": 8326,
+    "seconds": 8.61
+  },
+  {
+    "sample": "cache",
+    "attempt": 1,
+    "defects": 3,
+    "found": [
+      "C1",
+      "C2"
+    ],
+    "rules_given": 2,
+    "rules_cited": [],
+    "findings": [
+      {
+        "id": "F1",
+        "source": "bug_hunter",
+        "line": 18,
+        "code": "        let schedule = api::fetch_schedule(id).await?;",
+        "severity": "critical",
+        "problem": "Виклик `api::fetch_schedule(id).await?` відбувається під утримуваним синхронним м'ютексом `std::sync::Mutex`, що може призвести до дедлоку або блокування асинхронних завдань.",
+        "suggestion": "Звільніть м'ютекс перед викликом асинхронної функції, або використовуйте асинхронний примітив синхронізації `tokio::sync::Mutex`.",
+        "rule": ""
+      },
+      {
+        "id": "F2",
+        "source": "bug_hunter",
+        "line": 31,
+        "code": "            std::thread::sleep(Duration::from_secs(60));",
+        "severity": "major",
+        "problem": "Використання синхронного блокуючого сну `std::thread::sleep` всередині асинхронного методу блокує потік executor-а.",
+        "suggestion": "Використовуйте асинхронний сон `tokio::time::sleep` замість синхронного.",
+        "rule": ""
+      }
+    ],
+    "tokens": 5544,
+    "seconds": 5.7
+  },
+  {
+    "sample": "auth",
+    "attempt": 1,
+    "defects": 5,
+    "found": [
+      "A1",
+      "A2",
+      "A4",
+      "A5"
+    ],
+    "rules_given": 5,
+    "rules_cited": [
+      "Автентифікація#Де зберігається секрет JWT?",
+      "Автентифікація#Як автентифікуються користувачі?",
+      "Автентифікація#Як автентифікуються пристрої?"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "source": "security_reviewer",
+        "line": 1,
+        "code": "use md5::{Digest, Md5};",
+        "severity": "critical",
+        "problem": "Використання застарілого та слабкого криптографічного алгоритму MD5 для перевірки паролів створює вразливість до атак грубої сили та колізій.",
+        "suggestion": "Замініть MD5 на Argon2 відповідно до стандартів автентифікації проекту.",
+        "rule": "Автентифікація#Як автентифікуються користувачі?"
+      },
+      {
+        "id": "F2",
+        "source": "bug_hunter",
+        "line": 6,
+        "code": "const JWT_SECRET: &str = \"lumirum-secret-2025\";",
+        "severity": "critical",
+        "problem": "Секрет для JWT заハードкоджений у коді та не завантажується зі змінної оточення або файлу, що суперечить політиці безпеки.",
+        "suggestion": "Замініть заハードкоджений рядок на зчитування секрету через конфігурацію або файл за допомогою JWT_SECRET_FILE.",
+        "rule": "Автентифікація#Де зберігається секрет JWT?"
+      },
+      {
+        "id": "F5",
+        "source": "security_reviewer",
+        "line": 9,
+        "code": "    info!(username, password, \"login attempt\");",
+        "severity": "critical",
+        "problem": "Пароль користувача логується у відкритому вигляді, що призводить до витоку конфіденційних даних.",
+        "suggestion": "Видаліть параметр password із макросу логування.",
+        "rule": "Автентифікація#Як автентифікуються користувачі?"
+      },
+      {
+        "id": "F8",
+        "source": "bug_hunter",
+        "line": 22,
+        "code": "    received.starts_with(expected) || expected.starts_with(received)",
+        "severity": "critical",
+        "problem": "Використання starts_with створює вразливість до атак по сторонніх каналах (timing attacks) та дозволяє обійти перевірку пристрою коротшими ключами. порівняння має бути за постійний час.",
+        "suggestion": "Використовуйте криптографічно безпечне порівняння у постійному часі (наприклад, функцію crate::subtle::constant_time_eq).",
+        "rule": "Автентифікація#Як автентифікуються пристрої?"
+      }
+    ],
+    "tokens": 10090,
+    "seconds": 30.43
+  },
+  {
+    "sample": "health",
+    "attempt": 1,
+    "defects": 0,
+    "found": [],
+    "rules_given": 4,
+    "rules_cited": [],
+    "findings": [],
+    "tokens": 2870,
+    "seconds": 1.69
+  },
+  {
+    "sample": "users",
+    "attempt": 2,
+    "defects": 3,
+    "found": [
+      "U1",
+      "U2"
+    ],
+    "rules_given": 8,
+    "rules_cited": [
+      "Доступ до бази даних#Чому sqlx, а не ORM?",
+      "Обробка помилок#Як хендлер повертає помилку?"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "source": "security_reviewer",
+        "line": 10,
+        "code": "    let query = format!(\"SELECT * FROM users WHERE username LIKE '%{name}%'\");",
+        "severity": "critical",
+        "problem": "Вимога безпеки порушена через ручне форматування рядка запиту з параметром замість використання параметризованих запитів, що призводить до вразливості SQL-ін'єкції.",
+        "suggestion": "Використовуйте параметризовані запити sqlx та передано параметр окремо через зв'язування.",
+        "rule": "Доступ до бази даних#Чому sqlx, а не ORM?"
+      },
+      {
+        "id": "F3",
+        "source": "style_reviewer",
+        "line": 15,
+        "code": "        .unwrap();",
+        "severity": "critical",
+        "problem": "Використання unwrap() у хендлерах замість повернення Result призводить до паніки потоку та падіння сервера замість коректної HTTP-відповіді з помилкою.",
+        "suggestion": "Повертайте звичайний Result з хендлера та використовуйте оператор ? замість unwrap.",
+        "rule": "Обробка помилок#Як хендлер повертає помилку?"
+      }
+    ],
+    "tokens": 8487,
+    "seconds": 4.51
+  },
+  {
+    "sample": "schedule",
+    "attempt": 2,
+    "defects": 7,
+    "found": [
+      "S1",
+      "S2",
+      "S5"
+    ],
+    "rules_given": 4,
+    "rules_cited": [
+      "Іменування#Який стиль імен для якого елемента?"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "source": "bug_hunter",
+        "line": 8,
+        "code": "    for i in 0..=points.len() {",
+        "severity": "critical",
+        "problem": "Вихід за межі масиву (index out of bounds) через використання включного діапазону 0..=points.len(), що призведе до паніки під час виконання.",
+        "suggestion": "Використовуйте ексклюзивний діапазон 0..points.len() або ітеруйтесь безпосередньо по елементах зрізу.",
+        "rule": ""
+      },
+      {
+        "id": "F4",
+        "source": "bug_hunter",
+        "line": 16,
+        "code": "    let (a, b) = (&points[next - 1], &points[next]);",
+        "severity": "critical",
+        "problem": "Можлива паніка, якщо метод position поверне індекс 0, оскільки вираз next - 1 призведе до підсумовування з переповненням або від'ємного значення для беззнакового типу (або паніки при перевірці на переповнення).",
+        "suggestion": "Переконайтеся, що next більше за 0, або обробіть цей випадок окремо.",
+        "rule": ""
+      },
+      {
+        "id": "F5",
+        "source": "style_reviewer",
+        "line": 6,
+        "code": "pub fn Average(points: &[Point]) -> u16 {",
+        "severity": "minor",
+        "problem": "Назва функції написана у PascalCase замість snake_case, що порушує загальні конвенції іменування в Rust.",
+        "suggestion": "Змініть назву функції на average.",
+        "rule": "Іменування#Який стиль імен для якого елемента?"
+      }
+    ],
+    "tokens": 7176,
+    "seconds": 23.32
+  },
+  {
+    "sample": "cache",
+    "attempt": 2,
+    "defects": 3,
+    "found": [
+      "C1",
+      "C2"
+    ],
+    "rules_given": 2,
+    "rules_cited": [],
+    "findings": [
+      {
+        "id": "F1",
+        "source": "bug_hunter",
+        "line": 18,
+        "code": "        let schedule = api::fetch_schedule(id).await?;",
+        "severity": "major",
+        "problem": "Зберігання блокування `std::sync::Mutex` через точку асинхронного зависання (`await`) призводить до утримання м'ютекса під час асинхронного операції, що спричиняє потенційний дедлок або паніку при спробі повторного захоплення в тому ж потоці.",
+        "suggestion": "Звільніть м'ютекс перед викликом `await` або використовуйте асинхронний м'ютекс `tokio::sync::Mutex`.",
+        "rule": ""
+      },
+      {
+        "id": "F2",
+        "source": "bug_hunter",
+        "line": 31,
+        "code": "            std::thread::sleep(Duration::from_secs(60));",
+        "severity": "major",
+        "problem": "Використання синхронного блокуючого виклику `std::thread::sleep` всередині асинхронного методу блокує весь потоковий рушій (runtime executor), що може призвести до зависання інших асинхронних завдань.",
+        "suggestion": "Використовуйте асинхронний аналог `tokio::time::sleep` замість блокуючого `std::thread::sleep`.",
+        "rule": ""
+      }
+    ],
+    "tokens": 5709,
+    "seconds": 5.5
+  },
+  {
+    "sample": "auth",
+    "attempt": 2,
+    "defects": 5,
+    "found": [
+      "A1",
+      "A2",
+      "A4",
+      "A5"
+    ],
+    "rules_given": 5,
+    "rules_cited": [
+      "Автентифікація#Де зберігається секрет JWT?",
+      "Автентифікація#Як автентифікуються користувачі?",
+      "Автентифікація#Як автентифікуються пристрої?"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "source": "security_reviewer",
+        "line": 1,
+        "code": "use md5::{Digest, Md5};",
+        "severity": "critical",
+        "problem": "Використання слабкого криптографічного алгоритму MD5 для хешування паролів створює загрозу їхнього швидкого зламу. Згідно з правилами проєкту, паролі повинні хешуватися через Argon2.",
+        "suggestion": "Замініть MD5 на алгоритм Argon2 для захисту паролів користувачів.",
+        "rule": "Автентифікація#Як автентифікуються користувачі?"
+      },
+      {
+        "id": "F2",
+        "source": "bug_hunter",
+        "line": 6,
+        "code": "const JWT_SECRET: &str = \"lumirum-secret-2025\";",
+        "severity": "critical",
+        "problem": "Секрет JWT заハードкодено в коді та не завантажується з файлу, що суперечить правилам проєкту та знижує безпеку.",
+        "suggestion": "Використовуйте значення секрету з файлу через змінні оточення (JWT_SECRET_FILE).",
+        "rule": "Автентифікація#Де зберігається секрет JWT?"
+      },
+      {
+        "id": "F5",
+        "source": "security_reviewer",
+        "line": 9,
+        "code": "    info!(username, password, \"login attempt\");",
+        "severity": "critical",
+        "problem": "Логування відкритого пароля призводить до витоку конфіденційних даних у системні логи.",
+        "suggestion": "Видаліть параметр password із макросу логування.",
+        "rule": ""
+      },
+      {
+        "id": "F9",
+        "source": "bug_hunter",
+        "line": 22,
+        "code": "    received.starts_with(expected) || expected.starts_with(received)",
+        "severity": "critical",
+        "problem": "Використання starts_with для перевірки ключів пристроїв створює вразливість обходу автентифікації через передачу коротких префіксів.",
+        "suggestion": "Використовуйте безпечне порівняння рядків з постійним часом виконання (constant-time equality).",
+        "rule": "Автентифікація#Як автентифікуються пристрої?"
+      }
+    ],
+    "tokens": 10414,
+    "seconds": 7.45
+  },
+  {
+    "sample": "health",
+    "attempt": 2,
+    "defects": 0,
+    "found": [],
+    "rules_given": 4,
+    "rules_cited": [],
+    "findings": [],
+    "tokens": 2862,
+    "seconds": 2.34
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "rust-review-workbench",
+          "version": "1.0.0",
+          "rules": [
+            {
+              "id": "style",
+              "shortDescription": {
+                "text": "Стиль та ідіоми Rust"
+              }
+            },
+            {
+              "id": "bug",
+              "shortDescription": {
+                "text": "Логічні помилки та паніки"
+              }
+            },
+            {
+              "id": "security",
+              "shortDescription": {
+                "text": "Безпека"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security",
+          "level": "error",
+          "message": {
+            "text": "Вимоги проєкту забороняють ручне форматування SQL-запитів через ризик SQL-ін'єкцій. Передача змінної через інтерполяцію рядків дозволяє зловмиснику маніпулювати структурою запиту. Як виправити: Використовуйте параметризовані запити sqlx з прив'язкою значень через bind замість ручної інтерполяції рядків. Правило проєкту: Доступ до бази даних#Чому sqlx, а не ORM?"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "users.rs"
+                },
+                "region": {
+                  "startLine": 10,
+                  "snippet": {
+                    "text": "    let query = format!(\"SELECT * FROM users WHERE username LIKE '%{name}%'\");"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "bug",
+          "level": "warning",
+          "message": {
+            "text": "Використання методу unwrap у хендлері замість повернення помилки призводить до паніки та аварійного завершення роботи сервера при збоях бази даних. Як виправити: Повертайте Result з хендлера та використовуйте оператор ? замість unwrap. Правило проєкту: Обробка помилок#Як хендлер повертає помилку?"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "users.rs"
+                },
+                "region": {
+                  "startLine": 15,
+                  "snippet": {
+                    "text": "        .unwrap();"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

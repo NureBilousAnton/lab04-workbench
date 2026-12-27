@@ -1,0 +1,51 @@
+{
+  "collapse-filter": true,
+  "search": "-path:_templates",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": true,
+  "colorGroups": [
+    {
+      "query": "path:LumiRum",
+      "color": {
+        "a": 1,
+        "rgb": 3900150
+      }
+    },
+    {
+      "query": "path:Конвенції",
+      "color": {
+        "a": 1,
+        "rgb": 2278750
+      }
+    },
+    {
+      "query": "path:Інструменти",
+      "color": {
+        "a": 1,
+        "rgb": 16096779
+      }
+    },
+    {
+      "query": "path:Рефакторинг",
+      "color": {
+        "a": 1,
+        "rgb": 15680580
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": false,
+  "textFadeMultiplier": -3,
+  "nodeSizeMultiplier": 1.3,
+  "lineSizeMultiplier": 1.5,
+  "collapse-forces": true,
+  "centerStrength": 0.6,
+  "repelStrength": 9,
+  "linkStrength": 1,
+  "linkDistance": 130,
+  "scale": 0.95,
+  "close": true
+}
